@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DevTools — Gratis online-verktyg för utvecklare | JSON Formatter, Case Converter, Base64</title>
+<meta name="description" content="Snabba, gratis online-verktyg för utvecklare: JSON formatterare, case converter, Base64 encoder/decoder, regex tester och mer. Inga registreringer.">
+<meta name="keywords" content="json formatter, json validator, case converter, base64 encoder, regex tester, developer tools, gratis verktyg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0f1117;
+  --surface: #1a1d27;
+  --surface2: #232733;
+  --border: #2e3345;
+  --text: #e4e6f0;
+  --text-dim: #8b8fa8;
+  --accent: #6c5ce7;
+  --accent-hover: #7f70f0;
+  --green: #00b894;
+  --red: #e17055;
+  --yellow: #fdcb6e;
+  --radius: 10px;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: 'Inter', system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.6;
+  min-height: 100vh;
+}
+.container { max-width: 960px; margin: 0 auto; padding: 20px; }
+
+/* Header */
+.header {
+  text-align: center;
+  padding: 48px 20px 32px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 32px;
+}
+.header h1 {
+  font-size: 2.2rem;
+  font-weight: 700;
+  background: linear-gradient(135deg, var(--accent), #a29bfe);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  margin-bottom: 8px;
+}
+.header p { color: var(--text-dim); font-size: 1.05rem; }
+
+/* Tabs */
+.tabs {
+  display: flex;
+  gap: 4px;
+  background: var(--surface);
+  border-radius: var(--radius);
+  padding: 4px;
+  margin-bottom: 24px;
+  overflow-x: auto;
+  border: 1px solid var(--border);
+}
+.tab {
+  padding: 10px 18px;
+  border: none;
+  background: transparent;
+  color: var(--text-dim);
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-weight: 500;
+  cursor: pointer;
+  border-radius: 7px;
+  transition: all 0.2s;
+  white-space: nowrap;
+}
+.tab:hover { color: var(--text); background: var(--surface2); }
+.tab.active { background: var(--accent); color: white; }
+
+/* Panels */
+.panel { display: none; }
+.panel.active { display: block; }
+
+/* Editor area */
+.editor-wrap {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+@media (max-width: 640px) {
+  .editor-wrap { grid-template-columns: 1fr; }
+}
+.editor-box {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+.editor-box.full { grid-column: 1 / -1; }
+.editor-label {
+  padding: 8px 14px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-dim);
+  background: var(--surface2);
+  border-bottom: 1px solid var(--border);
+}
+textarea {
+  width: 100%;
+  min-height: 200px;
+  padding: 14px;
+  background: transparent;
+  border: none;
+  color: var(--text);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.85rem;
+  line-height: 1.7;
+  resize: vertical;
+  outline: none;
+}
+textarea:focus { box-shadow: inset 0 0 0 1px var(--accent); }
+
+/* Buttons */
+.btn-row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+.btn {
+  padding: 10px 20px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: var(--surface);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 0.88rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.btn:hover { background: var(--surface2); border-color: var(--accent); }
+.btn.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: white;
+}
+.btn.primary:hover { background: var(--accent-hover); }
+
+/* Output */
+.output-box {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.85rem;
+  line-height: 1.7;
+  min-height: 60px;
+  white-space: pre-wrap;
+  word-break: break-all;
+  position: relative;
+}
+.output-box.error { border-color: var(--red); }
+.output-box.success { border-color: var(--green); }
+.output-box .copy-btn {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  padding: 4px 10px;
+  font-size: 0.75rem;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  color: var(--text-dim);
+  border-radius: 5px;
+  cursor: pointer;
+}
+.output-box .copy-btn:hover { color: var(--text); }
+
+/* Status bar */
+.status {
+  padding: 8px 14px;
+  font-size: 0.82rem;
+  font-weight: 500;
+  border-radius: 6px;
+  margin-bottom: 12px;
+}
+.status.error { background: rgba(225,112,85,0.12); color: var(--red); }
+.status.success { background: rgba(0,184,148,0.12); color: var(--green); }
+
+/* SEO content */
+.seo-content {
+  margin-top: 48px;
+  padding-top: 32px;
+  border-top: 1px solid var(--border);
+}
+.seo-content h2 {
+  font-size: 1.4rem;
+  margin-bottom: 12px;
+  color: var(--text);
+}
+.seo-content h3 {
+  font-size: 1.1rem;
+  margin: 20px 0 8px;
+  color: var(--accent);
+}
+.seo-content p {
+  color: var(--text-dim);
+  margin-bottom: 12px;
+  font-size: 0.95rem;
+}
+.seo-content ul {
+  color: var(--text-dim);
+  margin: 8px 0 16px 20px;
+}
+.seo-content li { margin-bottom: 4px; font-size: 0.93rem; }
+
+/* Footer */
+.footer {
+  text-align: center;
+  padding: 32px 20px;
+  color: var(--text-dim);
+  font-size: 0.82rem;
+  border-top: 1px solid var(--border);
+  margin-top: 48px;
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>DevTools</h1>
+  <p>Gratis online-verktyg för utvecklare — snabbt, lokalt i din browser, inga data skickas någonstans.</p>
+</div>
+
+<div class="container">
+  <div class="tabs" id="tabs">
+    <button class="tab active" data-panel="json">JSON Formatter</button>
+    <button class="tab" data-panel="case">Case Converter</button>
+    <button class="tab" data-panel="base64">Base64</button>
+    <button class="tab" data-panel="regex">Regex Tester</button>
+    <button class="tab" data-panel="html">HTML Minify</button>
+    <button class="tab" data-panel="uuid">UUID Generator</button>
+  </div>
+
+  <!-- JSON Formatter -->
+  <div class="panel active" id="panel-json">
+    <div class="editor-wrap">
+      <div class="editor-box">
+        <div class="editor-label">Input — klistra in JSON här</div>
+        <textarea id="json-input" placeholder='{"exempel": "klistra in din JSON här"}' spellcheck="false"></textarea>
+      </div>
+      <div class="editor-box">
+        <div class="editor-label">Output</div>
+        <textarea id="json-output" readonly spellcheck="false"></textarea>
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn primary" onclick="formatJSON()">Formatera</button>
+      <button class="btn" onclick="minifyJSON()">Minify</button>
+      <button class="btn" onclick="validateJSON()">Validera</button>
+      <button class="btn" onclick="copyOutput('json-output')">Kopiera</button>
+      <button class="btn" onclick="clearAll('json')">Rensa</button>
+    </div>
+    <div id="json-status"></div>
+  </div>
+
+  <!-- Case Converter -->
+  <div class="panel" id="panel-case">
+    <div class="editor-wrap">
+      <div class="editor-box full">
+        <div class="editor-label">Input</div>
+        <textarea id="case-input" placeholder="Klistra in text här för att konvertera case-format..." spellcheck="false"></textarea>
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn" onclick="convertCase('upper')">UPPERCASE</button>
+      <button class="btn" onclick="convertCase('lower')">lowercase</button>
+      <button class="btn" onclick="convertCase('title')">Title Case</button>
+      <button class="btn" onclick="convertCase('camel')">camelCase</button>
+      <button class="btn" onclick="convertCase('snake')">snake_case</button>
+      <button class="btn" onclick="convertCase('kebab')">kebab-case</button>
+      <button class="btn" onclick="convertCase('pascal')">PascalCase</button>
+      <button class="btn" onclick="convertCase('constant')">CONSTANT_CASE</button>
+      <button class="btn primary" onclick="copyOutput('case-output')">Kopiera resultat</button>
+    </div>
+    <div class="output-box" id="case-output">Resultat visas här...</div>
+  </div>
+
+  <!-- Base64 -->
+  <div class="panel" id="panel-base64">
+    <div class="editor-wrap">
+      <div class="editor-box">
+        <div class="editor-label">Text</div>
+        <textarea id="b64-text" placeholder="Text att koda eller avkoda..." spellcheck="false"></textarea>
+      </div>
+      <div class="editor-box">
+        <div class="editor-label">Base64</div>
+        <textarea id="b64-encoded" placeholder="Base64-kodad data..." spellcheck="false"></textarea>
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn primary" onclick="encodeB64()">Koda → Base64</button>
+      <button class="btn primary" onclick="decodeB64()">Avkoda ← Base64</button>
+      <button class="btn" onclick="copyOutput('b64-encoded')">Kopiera</button>
+      <button class="btn" onclick="copyOutput('b64-text')">Kopiera text</button>
+    </div>
+    <div id="b64-status"></div>
+  </div>
+
+  <!-- Regex Tester -->
+  <div class="panel" id="panel-regex">
+    <div class="editor-wrap">
+      <div class="editor-box">
+        <div class="editor-label">Regex-mönster</div>
+        <input type="text" id="regex-pattern" placeholder="ex: \b[A-Za-z0-_.+-]+@[A-Za-z0-9-]+\.[A-Za-z0-9.]+\b" style="width:100%;padding:14px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);color:var(--text);font-family:'JetBrains Mono',monospace;font-size:0.85rem;outline:none;margin-bottom:16px;" oninput="testRegex()">
+        <div class="editor-label">Text att testa</div>
+        <textarea id="regex-text" placeholder="Klistra in text att söka igenom..." spellcheck="false" oninput="testRegex()"></textarea>
+      </div>
+      <div class="editor-box">
+        <div class="editor-label">Matchningar</div>
+        <div id="regex-output" class="output-box" style="min-height:200px;white-space:pre-wrap;">Inga matchningar hittades ännu...</div>
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn" onclick="testRegex()">Testa regex</button>
+      <button class="btn" onclick="copyOutput('regex-output')">Kopiera resultat</button>
+    </div>
+  </div>
+
+  <!-- HTML Minify -->
+  <div class="panel" id="panel-html">
+    <div class="editor-wrap">
+      <div class="editor-box">
+        <div class="editor-label">HTML Input</div>
+        <textarea id="html-input" placeholder="<div class=&quot;example&quot;>Klistra in HTML här...</textarea>" spellcheck="false"></textarea>
+      </div>
+      <div class="editor-box">
+        <div class="editor-label">Minified Output</div>
+        <textarea id="html-output" readonly spellcheck="false"></textarea>
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn primary" onclick="minifyHTML()">Minify HTML</button>
+      <button class="btn" onclick="beautifyHTML()">Beautify</button>
+      <button class="btn" onclick="copyOutput('html-output')">Kopiera</button>
+    </div>
+  </div>
+
+  <!-- UUID Generator -->
+  <div class="panel" id="panel-uuid">
+    <div class="editor-wrap">
+      <div class="editor-box full">
+        <div class="editor-label">Generera UUID v4</div>
+        <textarea id="uuid-input" placeholder="Antal UUID:n att generera..." style="min-height:60px;" spellcheck="false"></textarea>
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn primary" onclick="generateUUID()">Generera</button>
+      <button class="btn" onclick="copyOutput('uuid-output')">Kopiera</button>
+    </div>
+    <div class="output-box" id="uuid-output" style="min-height:100px;">Klicka på "Generera" för att skapa UUID:n...</div>
+  </div>
+
+  <!-- SEO Content -->
+  <div class="seo-content">
+    <h2>Gratis online-verktyg för utvecklare</h2>
+    <p>DevTools erbjuder en samling snabba, pålitliga verktyg som körs direkt i din webbläsare. Inga data skickas till någon server — allt bearbetas lokalt för maximal säkerhet och hastighet.</p>
+    
+    <h3>Verktyg som ingår</h3>
+    <ul>
+      <li><strong>JSON Formatter & Validator</strong> — Formatera, validera och minify JSON-data. Perfekt för API-utveckling, konfigurationsfiler och data-manipulation.</li>
+      <li><strong>Case Converter</strong> — Konvertera text mellan 8 vanliga case-format: UPPER, lower, Title, camel, snake, kebab, Pascal och CONSTANT case.</li>
+      <li><strong>Base64 Encoder/Decoder</strong> — Koda och avkoda text och data mellan klartext och Base64-format.</li>
+      <li><strong>Regex Tester</strong> — Testa regular expressions i realtid med visuell markering av matchningar.</li>
+      <li><strong>HTML Minifier & Beautifier</strong> — Komprimera eller läsved HTML-kod med ett klick.</li>
+      <li><strong>UUID Generator</strong> — Generera UUID v4 i bulk för databaser, API:n och identifiering.</li>
+    </ul>
+
+    <h3>Varför DevTools?</h3>
+    <p>Alla verktyg är gratis att använda och kräver ingen registrering. De är designade för utvecklare, DevOps, dataanalytiker och alla som arbetar med strukturera data. Verktygen fungerar lika bra på dator som på mobil.</p>
+  </div>
+</div>
+
+<div class="footer">
+  DevTools — Gratis online-verktyg för utvecklare. Alla beräkningar körs lokalt i din webbläsare.<br>
+  <span style="color:var(--text-dim);font-size:0.78rem;margin-top:4px;display:inline-block;">Byggt med ❤️ för utvecklarkommuniteten</span>
+</div>
+
+<script>
+// Tab switching
+document.querySelectorAll('.tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    tab.classList.add('active');
+    document.getElementById('panel-' + tab.dataset.panel).classList.add('active');
+  });
+});
+
+// JSON tools
+function formatJSON() {
+  const input = document.getElementById('json-input').value.trim();
+  const output = document.getElementById('json-output');
+  const status = document.getElementById('json-status');
+  try {
+    const obj = JSON.parse(input);
+    output.value = JSON.stringify(obj, null, 2);
+    output.parentElement.classList.add('success');
+    setTimeout(() => output.parentElement.classList.remove('success'), 1000);
+    status.className = 'status success';
+    status.textContent = '✓ Validerad och formaterad med framgång';
+  } catch(e) {
+    output.value = '';
+    output.parentElement.classList.add('error');
+    setTimeout(() => output.parentElement.classList.remove('error'), 1000);
+    status.className = 'status error';
+    status.textContent = '✗ Fel: ' + e.message;
+  }
+}
+
+function minifyJSON() {
+  const input = document.getElementById('json-input').value.trim();
+  const output = document.getElementById('json-output');
+  const status = document.getElementById('json-status');
+  try {
+    const obj = JSON.parse(input);
+    output.value = JSON.stringify(obj);
+    status.className = 'status success';
+    status.textContent = '✓ Minified: ' + input.length + ' → ' + output.value.length + ' byte';
+  } catch(e) {
+    status.className = 'status error';
+    status.textContent = '✗ Fel: ' + e.message;
+  }
+}
+
+function validateJSON() {
+  const input = document.getElementById('json-input').value.trim();
+  const status = document.getElementById('json-status');
+  try {
+    JSON.parse(input);
+    status.className = 'status success';
+    status.textContent = '✓ Giltig JSON! (' + input.length + ' byte)';
+  } catch(e) {
+    status.className = 'status error';
+    status.textContent = '✗ Ogiltig JSON: ' + e.message;
+  }
+}
+
+// Case converter
+function convertCase(type) {
+  const input = document.getElementById('case-input').value;
+  if (!input) return;
+  let result = '';
+  switch(type) {
+    case 'upper': result = input.toUpperCase(); break;
+    case 'lower': result = input.toLowerCase(); break;
+    case 'title': result = input.replace(/\b\w/g, c => c.toUpperCase()); break;
+    case 'camel': result = input.toLowerCase().replace(/[^a-zA-Z0-9]+(.)/g, (_, c) => c.toUpperCase()); break;
+    case 'snake': result = input.replace(/\s+/g, '_').replace(/[^a-zA-Z0-9_]/g, '').toLowerCase(); break;
+    case 'kebab': result = input.replace(/\s+/g, '-').replace(/[^a-zA-Z0-9-]/g, '').toLowerCase(); break;
+    case 'pascal': result = input.replace(/\b\w/g, c => c.toUpperCase()).replace(/\s+/g, ''); break;
+    case 'constant': result = input.replace(/\s+/g, '_').replace(/[^a-zA-Z0-9_]/g, '').toUpperCase(); break;
+  }
+  const output = document.getElementById('case-output');
+  output.textContent = result;
+  output.style.border = '1px solid var(--green)';
+  setTimeout(() => output.style.border = '1px solid var(--border)', 1000);
+}
+
+// Base64
+function encodeB64() {
+  const text = document.getElementById('b64-text').value;
+  const output = document.getElementById('b64-encoded');
+  const status = document.getElementById('b64-status');
+  try {
+    output.value = btoa(unescape(encodeURIComponent(text)));
+    status.className = 'status success';
+    status.textContent = '✓ Kodat till Base64';
+  } catch(e) {
+    status.className = 'status error';
+    status.textContent = '✗ Fel: ' + e.message;
+  }
+}
+
+function decodeB64() {
+  const b64 = document.getElementById('b64-encoded').value.trim();
+  const output = document.getElementById('b64-text');
+  const status = document.getElementById('b64-status');
+  try {
+    output.value = decodeURIComponent(escape(atob(b64)));
+    status.className = 'status success';
+    status.textContent = '✓ Avkodat från Base64';
+  } catch(e) {
+    status.className = 'status error';
+    status.textContent = '✗ Ogiltig Base64: ' + e.message;
+  }
+}
+
+// Regex
+function testRegex() {
+  const pattern = document.getElementById('regex-pattern').value;
+  const text = document.getElementById('regex-text').value;
+  const output = document.getElementById('regex-output');
+  if (!pattern || !text) {
+    output.textContent = text ? 'Skriv ett regex-mönster ovan...' : 'Skriv både mönster och text...';
+    output.style.border = '1px solid var(--border)';
+    return;
+  }
+  try {
+    const regex = new RegExp(pattern, 'gi');
+    const matches = text.match(regex) || [];
+    if (matches.length === 0) {
+      output.textContent = 'Inga matchningar hittades.';
+      output.style.border = '1px solid var(--border)';
+    } else {
+      let html = `<span style="color:var(--green);">✅ ${matches.length} matchning${matches.length > 1 ? 'ar' : ''} hittades:</span>\n\n`;
+      matches.forEach((m, i) => {
+        html += `<span style="color:var(--yellow);">[${i+1}]</span> "${m}"\n`;
+      });
+      output.innerHTML = html;
+      output.style.border = '1px solid var(--green)';
+    }
+  } catch(e) {
+    output.textContent = '✗ Ogiltigt regex: ' + e.message;
+    output.style.border = '1px solid var(--red)';
+  }
+}
+
+// HTML Minify
+function minifyHTML() {
+  const input = document.getElementById('html-input').value;
+  const output = document.getElementById('html-output');
+  try {
+    let result = input;
+    result = result.replace(/<!--[\s\S]*?-->/g, '');
+    result = result.replace(/\n\s*/g, ' ');
+    result = result.replace(/\s{2,}/g, ' ');
+    result = result.replace(/>\s+</g, '><');
+    output.value = result.trim();
+  } catch(e) {
+    output.value = 'Fel: ' + e.message;
+  }
+}
+
+function beautifyHTML() {
+  const input = document.getElementById('html-input').value;
+  const output = document.getElementById('html-output');
+  try {
+    let result = input.replace(/></g, '>\n<');
+    let indent = 0;
+    const lines = result.split('\n');
+    result = lines.map(line => {
+      line = line.trim();
+      if (line.match(/^<\//)) indent--;
+      let padded = '  '.repeat(Math.max(0, indent)) + line;
+      if (line.match(/^<[^/!]/) && !line.match(/<\/[^>]*>$/) && !line.match(/\/>/)) indent++;
+      return padded;
+    }).join('\n');
+    output.value = result;
+  } catch(e) {
+    output.value = 'Fel: ' + e.message;
+  }
+}
+
+// UUID
+function generateUUID() {
+  const count = parseInt(document.getElementById('uuid-input').value) || 1;
+  let result = '';
+  for (let i = 0; i < Math.min(count, 100); i++) {
+    result += crypto.randomUUID() + '\n';
+  }
+  document.getElementById('uuid-output').textContent = result.trim();
+}
+
+// Copy
+function copyOutput(id) {
+  const el = document.getElementById(id);
+  const text = el.value || el.textContent;
+  navigator.clipboard.writeText(text).then(() => {
+    const orig = el.style.border;
+    el.style.border = '1px solid var(--green)';
+    setTimeout(() => el.style.border = orig, 800);
+  });
+}
+
+// Clear
+function clearAll(type) {
+  if (type === 'json') {
+    document.getElementById('json-input').value = '';
+    document.getElementById('json-output').value = '';
+    document.getElementById('json-status').textContent = '';
+  }
+}
+</script>
+</body>
+</html>

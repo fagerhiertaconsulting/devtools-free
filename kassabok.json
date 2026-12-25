@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "currency": "SEK",
+  "created": "2026-12-25",
+  "summary": {
+    "total_revenue": 0,
+    "total_expenses": 0,
+    "net_profit": 0,
+    "phase": 1,
+    "phase2_threshold": 2500,
+    "final_goal": 1000000
+  },
+  "transactions": [],
+  "phase_history": [
+    {
+      "phase": 1,
+      "started": "2026-12-25",
+      "description": "Bootstrapping - 0 kr budget, kostnadsfria verktyg och plattformar endast"
+    }
+  ]
+}
